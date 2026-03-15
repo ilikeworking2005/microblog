@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="content-section">
+        <div class="media">
+            <img class="rounded-circle account-img" src="{{ user.avatar(125) }}">
+            <div class="media-body">
+                <h2 class="account-heading">{{ user.username }}</h2>
+                {% if user.about_me %}
+                <p class="text-secondary">{{ user.about_me }}</p>
+                {% endif %}
+                {% if user.last_seen %}
+                <p class="text-muted small">Last seen: {{ user.last_seen.strftime('%Y-%m-%d %H:%M') }} UTC</p>
+                {% endif %}
+                <p class="text-muted">
+                    {{ user.followers_count() }} followers &nbsp;&bull;&nbsp; {{ user.following_count() }} following
+                </p>
+                {% if user == current_user %}
+                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.edit_profile') }}">Edit Profile</a>
+                {% elif not current_user.is_following(user) %}
+                <form action="{{ url_for('main.follow', username=user.username) }}" method="post" style="display:inline">
+                    {{ form.hidden_tag() }}
+                    {{ form.submit(value='Follow', class='btn btn-outline-info btn-sm') }}
+                </form>
+                {% else %}
+                <form action="{{ url_for('main.unfollow', username=user.username) }}" method="post" style="display:inline">
+                    {{ form.hidden_tag() }}
+                    {{ form.submit(value='Unfollow', class='btn btn-outline-secondary btn-sm') }}
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% for post in posts %}
+        {% include 'main/_post.html' %}
+    {% endfor %}
+
+    <nav aria-label="Post navigation">
+        {% if prev_url %}
+        <a class="btn btn-outline-info mb-4" href="{{ prev_url }}">Newer Posts</a>
+        {% endif %}
+        {% if next_url %}
+        <a class="btn btn-outline-info mb-4" href="{{ next_url }}">Older Posts</a>
+        {% endif %}
+    </nav>
+{% endblock %}
